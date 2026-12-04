@@ -48,7 +48,7 @@ public final class VoxHumana {
 		      synthesizer.resume();
 		      SynthesizerModeDesc smd = (SynthesizerModeDesc)synthesizer.getEngineModeDesc();
 		      Voice[] voices = smd.getVoices();
-		      //for(Voice v: voices) System.out.println("Voice:"+v);
+		      for(Voice v: voices) System.out.println("Voice:"+v);
 		      voice = null;
 		      for(int i = 0; i < voices.length; i++) {
 		        if(voices[i].getName().equals(voiceName)) {
@@ -58,11 +58,11 @@ public final class VoxHumana {
 		      }
 		      synthesizer.getSynthesizerProperties().setVoice(voice);
 		      // get synthesizer properties
-		      SynthesizerProperties properties =synthesizer.getSynthesizerProperties();
+		      SynthesizerProperties properties = synthesizer.getSynthesizerProperties();
 		      properties.setVolume(1.0f);
-		      properties.setPitch(300);
-		      // set up speaking rate
-		      properties.setSpeakingRate( 120.0f );
+		      properties.setPitch(90);
+		      properties.setPitchRange(6);
+		      properties.setSpeakingRate(130);
 		           
 		    } // end if    
 	}

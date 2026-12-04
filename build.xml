@@ -9,7 +9,15 @@
 	<!--
   <property name="dist.dir" location="dist" />
   -->
-
+  <property name="classpath" value="C://Program Files/Apache/apache-tomcat/lib/"/>
+		
+  <!-- Classpath for the project -->	
+  <path id="master-classpath">
+     <fileset dir="${classpath}">
+        <include name="**/*.jar"/>
+	</fileset>
+  </path>
+	
   <!-- Deletes the existing build, docs and dist directory-->
   <target name="clean">
     <delete dir="${build.dir}" />
@@ -26,10 +34,16 @@
 
   <!-- Compiles the java code (including the usage of library for JUnit -->
   <target name="compile" depends="makedir">
-    <javac srcdir="${src.dir}" destdir="${build.dir}" classpath="${lib.dir}/cmu_time_awb.jar:${lib.dir}/cmu_us_kal.jar:${lib.dir}/cmudict04.jar:${lib.dir}/cmulex.jar:${lib.dir}/cmutimelex.jar:${lib.dir}/en_us.jar:${lib.dir}/freetts.jar:${lib.dir}/freetts-jsapi10.jar:${lib.dir}/jsapi.jar:${lib.dir}/mbrola.jar">
-    </javac>
-
-  </target>
+	    <!--<javac compiler="modern" srcdir="${src.dir}" destdir="${build.dir}" >
+	  		<classpath refid="master-classpath"/>
+	    </javac>-->
+	  	<javac srcdir="${src.dir}" destdir="${build.dir}" source="25" target="25" includeantruntime="false">
+	  	  <compilerarg value="--enable-preview"/>
+	  	  <compilerarg value="--add-modules"/>
+	  	  <compilerarg value="jdk.incubator.vector"/>
+	  	  <classpath refid="master-classpath"/>
+	  	</javac>
+ </target>
 
   <!-- Creates Javadoc -->
   <target name="docs" depends="compile">
