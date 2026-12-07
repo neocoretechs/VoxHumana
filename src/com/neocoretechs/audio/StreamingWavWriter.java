@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInterface {
     private final RandomAccessFile raf;
@@ -13,10 +15,17 @@ public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInter
     private int totalDataBytes = 0;
     private byte[] scratchBytes;
     volatile boolean shouldRun = true;
+    private final BlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
 
     public StreamingWavWriter(File file, int sampleRate, int channels) throws IOException {
         this.sampleRate = sampleRate;
         this.channels = channels;
+     	AudioCapture cap = new AudioCapture();
+    	try {
+			cap.process(this, "Jack Mic (Realtek(R) Audio)");
+		} catch (Exception e) {
+			throw new IOException(e);
+		}
         this.raf = new RandomAccessFile(file, "rw");
         this.raf.setLength(0);
         writeHeader(0); // Write 44-byte placeholder header
@@ -24,8 +33,15 @@ public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInter
     @Override
     // Write raw S16_LE byte buffer directly from TargetDataLine.read()
     public void writeBytes(byte[] pcmBytes, int offset, int length) throws IOException {
+        byte[] copy = new byte[length];
         raf.write(pcmBytes, offset, length);
         totalDataBytes += length;
+        System.arraycopy(  pcmBytes,  offset,  copy,  0,  length);
+        try {
+            queue.put(copy);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     // Write converted mono/stereo short[] buffer
@@ -75,8 +91,8 @@ public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInter
     public static void main(String[] args) throws Exception {
     	//StreamingWavWriter swm = new StreamingWavWriter(new File("audio.wav"), 48000, 2);
     	StreamingWavWriter swm = new StreamingWavWriter(new File("audio.wav"), 16000, 1); // Vosk compatible
-    	AudioCapture cap = new AudioCapture();
-    	cap.process(swm, "Jack Mic (Realtek(R) Audio)");
+    	//AudioCapture cap = new AudioCapture();
+    	//cap.process(swm, "Jack Mic (Realtek(R) Audio)");
     	Thread.sleep(10000); // 10 second capture
     	swm.shouldRun(false);
     	swm.close();
@@ -93,5 +109,12 @@ public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInter
 	@Override
 	public boolean shouldRun() {
 		return shouldRun;
+	}
+	public void put(byte[] data) throws InterruptedException {
+	        queue.put(data);
+	}
+	@Override
+	public byte[] take() throws InterruptedException {
+	      return queue.take();
 	}
 }

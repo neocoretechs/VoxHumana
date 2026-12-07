@@ -15,7 +15,7 @@ public class StreamingPCMWriter implements AutoCloseable, ProcessAudioBytesInter
     public void put(byte[] data) throws InterruptedException {
         queue.put(data);
     }
-
+    @Override
     public byte[] take() throws InterruptedException {
         return queue.take();
     }

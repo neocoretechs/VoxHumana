@@ -34,6 +34,7 @@ public class LibVosk {
 
             } catch (IOException e) {
                 // Nothing for now, it will fail on next step
+            	e.printStackTrace();
             } finally {
                 Native.register(LibVosk.class, "libvosk");
             }

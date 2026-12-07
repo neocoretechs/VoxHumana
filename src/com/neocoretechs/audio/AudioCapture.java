@@ -16,6 +16,7 @@ public class AudioCapture implements Runnable {
         	System.out.println(mixerInfo.getName()+" - "+mixerInfo.getDescription());
         }
         for (Mixer.Info mixerInfo : AudioSystem.getMixerInfo()) {
+        	//if (mixerInfo.getName().contains("C930e") || mixerInfo.getDescription().contains("C930e")) {
             if (mixerInfo.getName().equals(device) ) {//|| mixerInfo.getDescription().contains(device)) {
                 Mixer mixer = AudioSystem.getMixer(mixerInfo);
                 if (mixer.isLineSupported(info)) {

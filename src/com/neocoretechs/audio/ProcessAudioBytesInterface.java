@@ -8,5 +8,7 @@ public interface ProcessAudioBytesInterface {
 	public float getSampleRate();
 	public void shouldRun(boolean runit);
 	public boolean shouldRun();
+	public void close() throws IOException;
+	 public byte[] take() throws InterruptedException;
 }
 

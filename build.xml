@@ -57,7 +57,10 @@
 
   <!--Creates the deployable jar file  -->
   <target name="jar" depends="compile">
-    <jar destfile="${build.dir}\VoxHumana.jar" basedir="${build.dir}" includes="**/com/**" excludes="**/*.java">
+    <jar destfile="${build.dir}\VoxHumana.jar" basedir="${build.dir}" includes="**/com/**,**/org/**" excludes="**/*.java">
+    	<fileset dir=".">
+			<include name="win32-x86-64/**"/>
+		</fileset>
       <manifest>
         <attribute name="Main-Class" value="com.neocoretechs.talker.VoxHumana" />
       </manifest>
