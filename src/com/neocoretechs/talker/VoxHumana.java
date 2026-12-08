@@ -15,7 +15,10 @@ import javax.speech.synthesis.Synthesizer;
 import javax.speech.synthesis.SynthesizerModeDesc;
 import javax.speech.synthesis.SynthesizerProperties;
 import javax.speech.synthesis.Voice;
-
+/**
+ * Java speech synthesis using the FreeTTS provider. The Kevin16 voice mode is selected by default.
+ * @author Jonathan Groff Copyright (C) NeoCoreTechs 2025
+ */
 public final class VoxHumana {
 	  private SynthesizerModeDesc desc;
 	  private Synthesizer synthesizer;
@@ -39,8 +42,7 @@ public final class VoxHumana {
 	public void init(String voiceName)   throws EngineException, AudioException, EngineStateError,  PropertyVetoException  {
 		    if (desc == null) {     
 		    	System.setProperty("freetts.voices", 
-		    	        "com.sun.speech.freetts.en.us.cmu_us_kal.KevinVoiceDirectory");
-		      
+		    	        "com.sun.speech.freetts.en.us.cmu_us_kal.KevinVoiceDirectory");	      
 		      desc = new SynthesizerModeDesc(Locale.US);
 		      Central.registerEngineCentral("com.sun.speech.freetts.jsapi.FreeTTSEngineCentral");
 		      synthesizer = Central.createSynthesizer(desc);
@@ -56,25 +58,32 @@ public final class VoxHumana {
 		          break;
 		        }
 		      }
+		      if(voice == null)
+		    	  throw new EngineException("The requested voice "+voiceName+" is not recognized.");
 		      synthesizer.getSynthesizerProperties().setVoice(voice);
 		      // get synthesizer properties
 		      SynthesizerProperties properties = synthesizer.getSynthesizerProperties();
 		      properties.setVolume(1.0f);
 		      properties.setPitch(90);
 		      properties.setPitchRange(6);
-		      properties.setSpeakingRate(130);
-		           
+		      properties.setSpeakingRate(130);	           
 		    } // end if    
 	}
 
 	public void terminate() throws EngineException, EngineStateError {
 		    synthesizer.deallocate();
 	}
-		  
+	/**
+	 * Emit the audio based on supplied plain text. The   
+	 * @param speakText
+	 * @throws EngineException
+	 * @throws AudioException
+	 * @throws IllegalArgumentException
+	 * @throws InterruptedException
+	 */
 	public void doSpeak(String speakText)   throws EngineException, AudioException, IllegalArgumentException,  InterruptedException  {
 		      synthesizer.speakPlainText(speakText, null);
 		      synthesizer.waitEngineState(Synthesizer.QUEUE_EMPTY);
-
 	}
 	
     public static String[] readAllLines(String filePath, String fileName, String commentLineDelim) throws IOException {

@@ -1,16 +1,20 @@
 package com.neocoretechs.audio;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-
+/**
+ * LinkedBlockingQueue based PCM writer that implements the {@link ProcessAudioBytesInterface} designed
+ * to work with {@link AudioCapture} and Java sound API. Defaults to Jack Mic (Realtek(R) Audio)
+ * @author Jonathan Groff Copyright (C) NeoCoreTechs 2026 
+ */
 public class StreamingPCMWriter implements AutoCloseable, ProcessAudioBytesInterface {
     private final int sampleRate;
     private final int channels;
     private byte[] scratchBytes;
     volatile boolean shouldRun = true;
     private final BlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
+    public String captureDevice = "Jack Mic (Realtek(R) Audio)";
 
     public void put(byte[] data) throws InterruptedException {
         queue.put(data);
@@ -23,7 +27,14 @@ public class StreamingPCMWriter implements AutoCloseable, ProcessAudioBytesInter
         this.sampleRate = sampleRate;
         this.channels = channels;
        	AudioCapture cap = new AudioCapture();
-    	cap.process(this, "Jack Mic (Realtek(R) Audio)");
+    	cap.process(this, captureDevice);
+    }
+    public StreamingPCMWriter(int sampleRate, int channels, String captureDevice) throws Exception {
+        this.sampleRate = sampleRate;
+        this.channels = channels;
+        this.captureDevice = captureDevice;
+       	AudioCapture cap = new AudioCapture();
+    	cap.process(this, captureDevice);
     }
     @Override
     public void writeBytes(byte[] pcmBytes, int offset, int length) throws IOException {

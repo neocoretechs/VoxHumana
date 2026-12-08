@@ -2,9 +2,17 @@ package com.neocoretechs.audio;
 
 import java.io.IOException;
 
-import javax.sound.sampled.*;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
+import javax.sound.sampled.Mixer;
+import javax.sound.sampled.TargetDataLine;
 
-
+/**
+ * AudioCapture class for Java sound API that sets up AudioFormat, DataLine and Mixer. Takes an
+ * implementation of {@link ProcessAudioBytesInterface} that is implemented by {@link StreamingPCMWriter} and {@link StreamingWavWriter}.
+ * @author Jonathan Groff Copyright (C) NeoCoreTechs 2026
+ */
 public class AudioCapture implements Runnable {
     TargetDataLine line = null;
     ProcessAudioBytesInterface pabi = null;

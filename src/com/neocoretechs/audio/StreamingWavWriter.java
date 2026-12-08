@@ -7,7 +7,12 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
-
+/**
+ * LinkedBlockingQueue based PCM writer that implements the {@link ProcessAudioBytesInterface} designed
+ * to work with {@link AudioCapture}. Defaults to Jack Mic (Realtek(R) Audio) and writes
+ * a WAV file from the PCM data based on a header generated at close method invocation.
+ * @author Jonathan Groff Copyright (C) NeoCoreTechs 2026 
+ */
 public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInterface {
     private final RandomAccessFile raf;
     private final int sampleRate;
@@ -16,13 +21,28 @@ public class StreamingWavWriter implements AutoCloseable, ProcessAudioBytesInter
     private byte[] scratchBytes;
     volatile boolean shouldRun = true;
     private final BlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
+    public String captureDevice = "Jack Mic (Realtek(R) Audio)";
 
     public StreamingWavWriter(File file, int sampleRate, int channels) throws IOException {
         this.sampleRate = sampleRate;
         this.channels = channels;
      	AudioCapture cap = new AudioCapture();
     	try {
-			cap.process(this, "Jack Mic (Realtek(R) Audio)");
+			cap.process(this, captureDevice);
+		} catch (Exception e) {
+			throw new IOException(e);
+		}
+        this.raf = new RandomAccessFile(file, "rw");
+        this.raf.setLength(0);
+        writeHeader(0); // Write 44-byte placeholder header
+    }
+    public StreamingWavWriter(File file, int sampleRate, int channels, String captureDevice) throws IOException {
+        this.sampleRate = sampleRate;
+        this.channels = channels;
+        this.captureDevice = captureDevice;
+     	AudioCapture cap = new AudioCapture();
+    	try {
+			cap.process(this, captureDevice);
 		} catch (Exception e) {
 			throw new IOException(e);
 		}
