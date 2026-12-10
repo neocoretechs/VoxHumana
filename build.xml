@@ -66,7 +66,18 @@
       </manifest>
     </jar>
   </target>
-
+	
+	<target name="jarlinux" depends="compile">
+		<jar destfile="${build.dir}\VoxHumana.jar" basedir="${build.dir}" includes="**/com/**,**/org/**" excludes="**/*.java">
+			<fileset dir=".">
+				<include name="linux-aarch64/**"/>
+			</fileset>
+		<manifest>
+	        <attribute name="Main-Class" value="com.neocoretechs.talker.VoxHumana" />
+		</manifest>
+	    </jar>
+	  </target>
+	
   <target name="copy" depends="jar">
 	<copy file="${build.dir}\VoxHumana.jar" todir="${lib.dir}"/>
   </target>

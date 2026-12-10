@@ -27,7 +27,6 @@ public class DecoderFileDemo {
 		try (Model model = new Model("model");
 				StreamingWavReader reader = new StreamingWavReader(new File(argv[0]),16000, 1);
 				Recognizer recognizer = new Recognizer(model, 16000)) {
-			System.out.println("Begin file read...");
 			while (reader.shouldRun()) {
 				byte[] audio = reader.take();
 				if (recognizer.acceptWaveForm(audio,audio.length)) {

@@ -33,6 +33,7 @@ public class StreamingWavReader implements AutoCloseable, Runnable, ProcessAudio
         	shouldRun = false;
         	return;
         }
+		System.out.println("Begin file read...");
         this.raf.seek(44);// skip 44-byte placeholder header
 		SynchronizedThreadManager.getInstance().init(new String[]{"AUDIOCAPTURE"});
 		SynchronizedThreadManager.getInstance().spin(this,"AUDIOCAPTURE");
@@ -94,7 +95,8 @@ public class StreamingWavReader implements AutoCloseable, Runnable, ProcessAudio
 
     @Override
     public void close() throws IOException {
-        raf.close();
+        if(raf != null)
+        	raf.close();
     }
     @Override
     public void shouldRun(boolean runit) {
