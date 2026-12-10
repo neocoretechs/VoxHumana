@@ -64,7 +64,7 @@ public class StreamingPCMWriter implements AutoCloseable, ProcessAudioBytesInter
     public void close() throws IOException {
     
     }
-
+    @Override
     public void shouldRun(boolean runit) {
     	shouldRun = runit;
     }
